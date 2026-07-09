@@ -1,5 +1,8 @@
 package com.hexaware.lms.controller;
 
+import java.sql.Timestamp;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import com.hexaware.lms.entity.Role;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -24,6 +27,25 @@ public class AuthController {
 
     @Autowired
     private JwtUtil jwtUtil;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody User user) {
+
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            return ResponseEntity.badRequest().body("Email already exists.");
+        }
+
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setRole(Role.USER);
+        user.setCreatedAt(new Timestamp(System.currentTimeMillis()));
+
+        User savedUser = userRepository.save(user);
+
+        return ResponseEntity.ok(savedUser);
+    }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
@@ -43,6 +65,11 @@ public class AuthController {
         );
 
         return ResponseEntity.ok(
-                new LoginResponse(token));
+                new LoginResponse(
+                        token,
+                        user.getUserId(),
+                        user.getRole().name()
+                )
+        );
     }
 }

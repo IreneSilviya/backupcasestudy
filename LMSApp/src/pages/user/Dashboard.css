@@ -176,3 +176,25 @@
     background:#5C4033;
     color:#F5ECD7;
 }
+
+.dashboard-info{
+    max-width:800px;
+    margin:40px auto;
+    padding:30px;
+    text-align:center;
+    background:#fdf8f2;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+.dashboard-info h2{
+    color:#5c4033;
+    margin-bottom:15px;
+    font-size:25px;
+}
+
+.dashboard-info p{
+    line-height:1.8;
+    color:#555;
+    font-size:13px;
+}

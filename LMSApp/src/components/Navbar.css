@@ -120,52 +120,6 @@ section{
     color: #C9A227;
     transition: 0.3s ease;
 }
-
-/*done*/
-.header .header-1 .search-form{
-    width:420px;
-    height:48px;
-    border:2px solid #C9A227;
-    overflow: hidden;
-    background:#f5ecd7;
-    display:flex;
-    align-items: center;
-    border-radius: 40px;
-}
-
-/*done*/
-.header .header-1 .search-form input{
-    font-size: 1rem;
-    padding:0 18px;
-    height:100%;
-    width:100%;
-    border: none;
-    outline: none;
-    background: transparent;
-    text-transform: none;
-    color:#2e1f1a;
-}
-
-/*done*/
-.header .header-1 .search-form input::placeholder{
-    color: #7a5c46;
-    font-style: italic;
-}
-
-/*done*/
-.header .header-1 .search-form label{
-    font-size: 2.5rem;
-    padding:0 18px;
-    color:#5C4033;
-    cursor: pointer;
-}
-
-/*done*/
-.header .header-1 .search-form label:hover{
-    color:#c9a227;
-    transition: 0.3s ease;
-}
-
 /*done*/
 .header .header-1 .icons div,
 .header .header-1 .icons a{
@@ -258,4 +212,28 @@ section{
 
 .nav-links a:hover::after{
     width: 100%;
+}
+
+.logout-btn {
+    background: #8B4513;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.3s ease;
+}
+
+.logout-btn:hover {
+    background: #6f3510;
+    transform: translateY(-2px);
+}
+
+.logout-btn svg {
+    font-size: 16px;
 }

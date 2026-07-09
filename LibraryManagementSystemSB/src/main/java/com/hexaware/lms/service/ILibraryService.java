@@ -17,14 +17,20 @@ public interface ILibraryService {
     User addUser(User user);
     User viewUserById(int userId);
     List<User> viewAllUsers();
+    User updateUser(User user);
+    void deleteUser(int userId);
 
     // Borrow Operations
     BorrowRecord borrowBook(BorrowRecord borrowRecord);
     BorrowRecord returnBook(int borrowId);
     List<BorrowRecord> getBorrowHistory(int userId);
+	List<BorrowRecord> viewAllBorrowRecords();
     
     // Reservation Operations
     Reservation reserveBook(Reservation reservation);
+    List<Reservation> getReservationsByUser(int userId);
+    Reservation cancelReservation(int reservationId);
+	List<Reservation> getAllReservations();
     
  // Category Operations
     Category addCategory(Category category);

@@ -36,4 +36,22 @@ public class UserController {
     public String test() {
         return "Users controller works";
     }
+    
+    @PutMapping("/{id}")
+    public ResponseEntity<User> updateUser(
+            @PathVariable int id,
+            @RequestBody User user) {
+
+        user.setUserId(id);
+
+        return ResponseEntity.ok(libraryService.updateUser(user));
+    }
+    
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteUser(@PathVariable int id) {
+
+        libraryService.deleteUser(id);
+
+        return ResponseEntity.ok("User deleted successfully");
+    }
 }

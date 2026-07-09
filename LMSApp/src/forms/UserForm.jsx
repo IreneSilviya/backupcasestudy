@@ -27,7 +27,7 @@ function UserForm() {
   });
 
   const onSubmit = (values, { resetForm }) => {
-    alert("User Form Submitted Successfully!");
+    toast.success("User Form Submitted Successfully!");
     console.log(values);
     resetForm();
   };

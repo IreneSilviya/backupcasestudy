@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { getAllCategories } from "../../services/categoryService";
 import "./Categories.css";
+import {useNavigate} from "react-router-dom";
 
 function Categories() {
 
   const [categories, setCategories] = useState([]);
+  const navigate = useNavigate();
 
   const loadCategories = async () => {
     try {
@@ -41,12 +43,15 @@ function Categories() {
 
         {categories.map((category) => (
 
-          <div 
-            className="category-card" 
-            key={category.categoryId}
+          <div
+              key={category.categoryId}
+              className="category-card"
+              onClick={() =>
+                  navigate(`/books?category=${encodeURIComponent(category.categoryName)}`)
+              }
           >
 
-            <h2>{category.categoryName}</h2>
+              <h2>{category.categoryName}</h2>
 
           </div>
 

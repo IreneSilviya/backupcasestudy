@@ -40,5 +40,14 @@ public class BorrowRecordController {
         );
 
     }
+    
+    @GetMapping
+    public ResponseEntity<List<BorrowRecord>> viewAllBorrowRecords() {
+
+        return ResponseEntity.ok(
+                libraryService.viewAllBorrowRecords()
+        );
+
+    }
 
 }

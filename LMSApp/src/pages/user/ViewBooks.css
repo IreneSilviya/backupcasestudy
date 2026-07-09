@@ -108,3 +108,60 @@
     opacity:0.9;
 
 }
+
+.no-books-found{
+    width:100%;
+    text-align:center;
+    padding:60px 20px;
+    color:#5c4033;
+}
+
+.no-books-found h2{
+    font-size:30px;
+    margin-bottom:10px;
+}
+
+.no-books-found p{
+    color:#777;
+}
+
+
+.books-search{
+    width:420px;
+    height:48px;
+    border:2px solid #C9A227;
+    overflow: hidden;
+    background:#f5ecd7;
+    display:flex;
+    margin: 30px 0 40px;
+    align-items: center;
+    border-radius: 40px;
+    justify-content: center;
+}
+
+.books-search input{
+    font-size: 16px;
+    padding:12px 18px;
+    height:100%;
+    width:100%;
+    border: 1px solid #C9A227;
+    outline: none;
+    background: transparent;
+    text-transform: none;
+    color:#2e1f1a;
+}
+
+.books-search input::placeholder{
+    color: #7a5c46;
+    font-style: italic;
+}
+.search-form label{
+    font-size: 2.5rem;
+    padding:0 18px;
+    color:#5C4033;
+    cursor: pointer;
+}
+ .search-form label:hover{
+    color:#c9a227;
+    transition: 0.3s ease;
+}

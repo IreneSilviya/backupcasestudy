@@ -50,11 +50,11 @@ function BookForm() {
       setErrors(validationErrors);
     } else {
       addBook(book).then(()=> {
-        alert("Book Added Successfully!");
+        toast.success("Book Added Successfully!");
       })
       .catch((error) => {
         console.log("Post error: ", error);
-        alert("backend not working. post req sent from react")
+        toast.error("Failed to add book.");
       });      
     }
   };

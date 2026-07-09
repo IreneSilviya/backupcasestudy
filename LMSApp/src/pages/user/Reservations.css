@@ -63,3 +63,17 @@
     background:#5C4033;
     color:#F5ECD7;
 }
+
+.empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:#5c4033;
+}
+
+.empty-state h2{
+    margin-bottom:10px;
+}
+
+.empty-state p{
+    color:#777;
+}

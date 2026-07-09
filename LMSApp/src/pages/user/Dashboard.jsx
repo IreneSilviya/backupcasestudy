@@ -47,10 +47,9 @@ function Dashboard({searchTerm}) {
     return  (
         <>
         <section className="home">
-            <div className="content">
+            <div className="dashboard-info">
                 <h1>Welcome to The Grand Library</h1>
                 <p>Where every shelf guards forgotten stories, every page whispers history, and every reader begins a new adventure.</p>
-                <button>Browse Collection</button>
             </div>
         </section>
 
@@ -63,11 +62,6 @@ function Dashboard({searchTerm}) {
         </section>
 
         <section className="featured-book">
-            <img
-                src="src/assets/images/thepsychologyofmoney.jpg"
-                alt="Featured Book"
-            />
-
             <div>
                 <h2>Featured Book</h2>
                 <h3>The Psychology of Money</h3>
@@ -75,22 +69,7 @@ function Dashboard({searchTerm}) {
                     Timeless lessons about wealth, happiness,
                     and the psychology behind financial decisions.
                 </p>
-                <button>Read More</button>
             </div>
-        </section>
-
-        <section className="collection">
-        <h2>Library Collection</h2>
-        <p>Explore timeless classics, inspiring adventures, ad treasured knowledge preserved through generations.</p>
-        <div className="book-container">
-            {filteredBooks.slice(0,4).map((book) => (
-                <BookCard
-                    key={book.bookId}
-                    book={book}
-                    refreshBooks={loadDashboard}
-                />
-            ))}
-        </div>
         </section>
 
         <section className="stats">

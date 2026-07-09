@@ -1,59 +1,50 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./BorrowHistoryAdmin.css";
+import { getAllBorrowRecords } from "../../services/borrowService";
 
 function BorrowHistoryAdmin() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const borrowRecords = [
-    {
-      id: 1,
-      user: "Irene Silviya",
-      book: "Clean Code",
-      borrowDate: "01-Jul-2026",
-      dueDate: "15-Jul-2026",
-      returnDate: "-",
-      status: "Borrowed",
-    },
-    {
-      id: 2,
-      user: "John David",
-      book: "Spring Boot in Action",
-      borrowDate: "10-Jun-2026",
-      dueDate: "24-Jun-2026",
-      returnDate: "23-Jun-2026",
-      status: "Returned",
-    },
-    {
-      id: 3,
-      user: "Priya",
-      book: "Java Complete Reference",
-      borrowDate: "05-Jun-2026",
-      dueDate: "19-Jun-2026",
-      returnDate: "-",
-      status: "Overdue",
-    },
-    {
-      id: 4,
-      user: "Arun",
-      book: "React Explained",
-      borrowDate: "12-Jul-2026",
-      dueDate: "26-Jul-2026",
-      returnDate: "-",
-      status: "Borrowed",
-    },
-  ];
+  const [borrowRecords, setBorrowRecords] = useState([]);
 
   const filteredRecords = borrowRecords.filter((record) => {
     const matchesSearch =
-        record.user.toLowerCase().includes(search.toLowerCase()) ||
-        record.book.toLowerCase().includes(search.toLowerCase());
+    (record.user?.fullName || "")
+        .toLowerCase()
+        .includes(search.toLowerCase()) ||
+
+    (record.book?.title || "")
+        .toLowerCase()
+        .includes(search.toLowerCase());
 
     const matchesStatus =
         statusFilter === "All" || record.status === statusFilter;
 
     return matchesSearch && matchesStatus;
     });
+
+    const loadBorrowRecords = async () => {
+
+    try {
+
+        const response = await getAllBorrowRecords();
+
+        setBorrowRecords(response.data);
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
+
+};
+
+useEffect(() => {
+
+    loadBorrowRecords();
+
+}, []);
 
   return (
     <div className="borrow-container">
@@ -76,9 +67,8 @@ function BorrowHistoryAdmin() {
             className="status-filter"
         >
             <option>All</option>
-            <option>Borrowed</option>
-            <option>Returned</option>
-            <option>Overdue</option>
+            <option>BORROWED</option>
+            <option>RETURNED</option>
         </select>
 
         <p className="record-count">
@@ -105,13 +95,13 @@ function BorrowHistoryAdmin() {
 
           {filteredRecords.length > 0 ? (
             filteredRecords.map((record) => (
-              <tr key={record.id}>
-                <td>{record.id}</td>
-                <td>{record.user}</td>
-                <td>{record.book}</td>
-                <td>{record.borrowDate}</td>
-                <td>{record.dueDate}</td>
-                <td>{record.returnDate}</td>
+              <tr key={record.borrowId}>
+                <td>{record.borrowId}</td>
+                <td>{record.user?.fullName}</td>
+                <td>{record.book?.title}</td>
+                <td>{record.borrowDate || "-"}</td>
+                <td>{record.dueDate || "-"}</td>
+                <td>{record.returnDate || "-"}</td>
 
                 <td>
                   <span

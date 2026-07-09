@@ -25,7 +25,7 @@ function CategoryForm() {
     setErrors(temp);
 
     if (Object.keys(temp).length === 0) {
-      alert("Category Form Submitted Successfully!");
+      toast.success("Category Form Submitted Successfully!");
 
       console.log({
         categoryId,

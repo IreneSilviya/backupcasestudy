@@ -35,9 +35,11 @@ public class SecurityConfig {
             session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
         )
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/auth/**").permitAll()
-            .anyRequest().authenticated()
-        );
+        	    .requestMatchers("/auth/**").permitAll()
+        	    .requestMatchers("/books/**").permitAll()
+        	    .requestMatchers("/categories/**").permitAll()
+        	    .anyRequest().authenticated()
+        	);
 
         http.authenticationProvider(authenticationProvider());
 

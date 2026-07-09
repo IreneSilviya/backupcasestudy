@@ -1,28 +1,70 @@
-import Navbar from "../../components/Navbar";
+import { useEffect, useState } from "react";
+import { jwtDecode } from "jwt-decode";
+import { getReservationsByUser, cancelReservation } from "../../services/ReservationService";
 import "./Reservations.css";
 import { toast } from "react-toastify";
 
 function Reservations() {
-  const reservations = [
-    {
-      id: 1,
-      title: "The Psychology of Money",
-      date: "02 July 2026",
-      status: "Reserved"
-    },
-    {
-      id: 2,
-      title: "Atomic Habits",
-      date: "30 June 2026",
-      status: "Ready for Pickup"
-    },
-    {
-      id: 3,
-      title: "The Alchemist",
-      date: "28 June 2026",
-      status: "Borrowed"
+
+  const [reservations, setReservations] = useState([]);
+  
+  const loadReservations = async () => {
+
+    try {
+
+        const token = localStorage.getItem("token");
+
+        const decodedToken = jwtDecode(token);
+
+        const userId = decodedToken.userId;
+
+
+        const response = await getReservationsByUser(userId);
+
+        setReservations(response.data);
+
+
+    } catch(error) {
+
+        console.error(error);
+
     }
-  ];
+
+};
+
+const handleCancel = async (reservationId) => {
+
+    try {
+
+        await cancelReservation(reservationId);
+
+        setReservations((prevReservations) =>
+            prevReservations.filter(
+                (reservation) =>
+                    reservation.reservationId !== reservationId
+            )
+        );
+
+        toast.success("Reservation cancelled successfully!");
+
+    } catch(error){
+
+        console.error(error);
+
+        toast.error(
+            error.response?.data?.message ||
+            "Unable to cancel reservation."
+        );
+
+    }
+
+};
+
+useEffect(() => {
+
+    loadReservations();
+
+}, []);
 
   return (
     <>
@@ -36,20 +78,49 @@ function Reservations() {
         </p>
 
         <div className="reservation-container">
+          {reservations.length > 0 ? (
 
-          {reservations.map((book) => (
-            <div className="reservation-card" key={book.id}>
+          reservations.map((reservation) => (
+            <div 
+ className="reservation-card" 
+ key={reservation.reservationId}
+>
 
-              <h2>{book.title}</h2>
+<h2>{reservation.book.title}</h2>
 
-              <p><strong>Reserved On:</strong> {book.date}</p>
+<p>
+<strong>Reserved On:</strong> {reservation.reservationDate}
+</p>
 
-              <p><strong>Status:</strong> {book.status}</p>
+<p>
+<strong>Status:</strong> {reservation.status}
+</p>
 
-              <button>Cancel Reservation</button>
+{
+reservation.status === "PENDING" ? (
 
+<button
+    onClick={() => handleCancel(reservation.reservationId)}
+>
+    Cancel Reservation
+</button>
+
+) : (
+
+<span>
+    Cancelled
+</span>
+
+)
+}
+
+</div>
+          ))):(
+            <div className="empty-state">
+                <h2>No Reservations 📖</h2>
+                <p>You haven't reserved any books yet.</p>
             </div>
-          ))}
+          )}
 
         </div>
 

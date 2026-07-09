@@ -60,36 +60,55 @@ function ManageCategories() {
         setIsEditing(true);
     };
 
-    const handleUpdateCategory = () => {
+    const handleUpdateCategory = async () => {
 
-    if (!category) {
+    if (!category.trim()) {
         toast.error("Please enter a category.");
         return;
     }
 
-    const updatedCategories = categories.map((cat) =>
-            cat.categoryId === editId
-                ? { ...cat, categoryName: category }
-                : cat
-        );
+    try {
 
-        setCategories(updatedCategories);
+        await updateCategory(editId, {
+            categoryName: category
+        });
 
         toast.success("Category updated successfully!");
 
         setCategory("");
         setEditId(null);
         setIsEditing(false);
-    };
 
-    const handleDeleteCategory = (id) => {
+        loadCategories();
 
-        if (!window.confirm("Delete this category?")) return;
+    } catch (error) {
+        console.error(error);
+        toast.error("Failed to update category.");
+    }
 
-        setCategories(categories.filter((cat) => cat.categoryId !== id));
+};
+
+    const handleDeleteCategory = async (id) => {
+
+    if (!window.confirm("Delete this category?")) return;
+
+    try {
+
+        await deleteCategory(id);
 
         toast.success("Category deleted successfully!");
-    };
+
+        loadCategories();
+
+    } catch (error) {
+
+        console.error(error);
+
+        toast.error("Failed to delete category.");
+
+    }
+
+};
 
     console.log(categories);
 

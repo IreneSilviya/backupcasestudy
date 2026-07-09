@@ -24,9 +24,11 @@ function Login() {
             });
 
             console.log(response.data);
+            console.log(response.data.user);
 
             localStorage.setItem("token", response.data.token);
-            localStorage.setItem("user",JSON.stringify(response.data.user));
+            localStorage.setItem("userId", response.data.userId);
+            localStorage.setItem("role", response.data.role);
             localStorage.setItem("isLoggedIn", "true");
 
             toast.success("Login Successful!");

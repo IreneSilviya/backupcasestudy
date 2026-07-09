@@ -10,6 +10,7 @@ import com.hexaware.lms.repository.*;
 import com.hexaware.lms.service.ILibraryService;
 import java.util.List;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 
 @Service
@@ -79,6 +80,16 @@ public class LibraryServiceImpl implements ILibraryService {
 	            .orElseThrow(() ->
 	                    new UserNotFoundException("User with ID " + userId + " not found"));
 	}
+	
+	@Override
+	public User updateUser(User user) {
+	    return userRepository.save(user);
+	}
+
+	@Override
+	public void deleteUser(int userId) {
+	    userRepository.deleteById(userId);
+	}
 
 	@Override
 	public BorrowRecord borrowBook(BorrowRecord borrowRecord) {
@@ -88,6 +99,17 @@ public class LibraryServiceImpl implements ILibraryService {
 	    Book book = bookRepository.findById(bookId)
 	            .orElseThrow(() -> new RuntimeException("Book not found"));
 
+	    boolean alreadyBorrowed =
+	            borrowRecordRepository.existsByUserUserIdAndBookBookIdAndStatus(
+	                    borrowRecord.getUser().getUserId(),
+	                    bookId,
+	                    BorrowStatus.BORROWED
+	            );
+
+	    if(alreadyBorrowed) {
+	        throw new RuntimeException("You have already borrowed this book.");
+	    }
+	    
 	    if(book.getAvailableQuantity() <= 0) {
 	        throw new RuntimeException("Book is not available");
 	    }
@@ -150,11 +172,67 @@ public class LibraryServiceImpl implements ILibraryService {
 	    return borrowRecordRepository.findByUserUserId(userId);
 
 	}
+	
+	@Override
+	public List<BorrowRecord> viewAllBorrowRecords() {
+
+	    return borrowRecordRepository.findAll();
+
+	}
 
 	@Override
 	public Reservation reserveBook(Reservation reservation) {
-		// TODO Auto-generated method stub
-		return null;
+
+	    Book book = bookRepository.findById(
+	            reservation.getBook().getBookId())
+	            .orElseThrow(() -> new RuntimeException("Book not found"));
+
+	    if (book.getAvailableQuantity() > 0) {
+	        throw new RuntimeException(
+	                "Book is available. Reservation is not allowed.");
+	    }
+
+	    reservationRepository
+	            .findByUserUserIdAndBookBookIdAndStatus(
+	                    reservation.getUser().getUserId(),
+	                    book.getBookId(),
+	                    ReservationStatus.PENDING)
+	            .ifPresent(r -> {
+	                throw new RuntimeException(
+	                        "You have already reserved this book.");
+	            });
+
+	    reservation.setBook(book);
+	    reservation.setReservationDate(
+	            new Timestamp(System.currentTimeMillis()));
+	    reservation.setStatus(ReservationStatus.PENDING);
+
+	    return reservationRepository.save(reservation);
+	}
+	
+	@Override
+	public List<Reservation> getReservationsByUser(int userId) {
+	    return reservationRepository.findByUserUserId(userId);
+	}
+	
+	@Override
+	public Reservation cancelReservation(int reservationId) {
+
+	    Reservation reservation = reservationRepository.findById(reservationId)
+	            .orElseThrow(() -> new RuntimeException("Reservation not found"));
+
+	    if (reservation.getStatus() != ReservationStatus.PENDING) {
+	        throw new RuntimeException("Only pending reservations can be cancelled.");
+	    }
+
+	    reservation.setStatus(ReservationStatus.CANCELLED);
+
+	    return reservationRepository.save(reservation);
+	}
+	
+	@Override
+	public List<Reservation> getAllReservations() {
+	    return reservationRepository.findAll();
 	}
 
 	@Override

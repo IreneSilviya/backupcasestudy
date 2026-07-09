@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {getAllReservations, cancelReservation} from "../../services/reservationService";
 import { toast } from "react-toastify";
 import "./ReservationHistory.css";
 
@@ -7,42 +8,13 @@ function ReservationHistory() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const [reservations, setReservations] = useState([
-    {
-      id: 1,
-      user: "Irene Silviya",
-      book: "Clean Code",
-      reserveDate: "02-Jul-2026",
-      status: "Pending",
-    },
-    {
-      id: 2,
-      user: "John David",
-      book: "React Explained",
-      reserveDate: "10-Jul-2026",
-      status: "Approved",
-    },
-    {
-      id: 3,
-      user: "Priya",
-      book: "Spring Boot in Action",
-      reserveDate: "12-Jul-2026",
-      status: "Cancelled",
-    },
-    {
-      id: 4,
-      user: "Arun",
-      book: "Java Complete Reference",
-      reserveDate: "18-Jul-2026",
-      status: "Pending",
-    },
-  ]);
+  const [reservations, setReservations] = useState([]);
 
   const filteredReservations = reservations.filter((reservation) => {
 
     const matchesSearch =
-        reservation.user.toLowerCase().includes(search.toLowerCase()) ||
-        reservation.book.toLowerCase().includes(search.toLowerCase());
+        reservation.user.fullName.toLowerCase().includes(search.toLowerCase()) ||
+        reservation.book.title.toLowerCase().includes(search.toLowerCase());
 
     const matchesStatus =
         statusFilter === "All" || reservation.status === statusFilter;
@@ -51,21 +23,40 @@ function ReservationHistory() {
 
     });
 
-  const cancelReservation = (id) => {
+  const handleCancelReservation = async (reservationId) => {
 
-    if (window.confirm("Cancel this reservation?")) {
+    if (!window.confirm("Cancel this reservation?")) return;
 
-      setReservations(
-        reservations.map((reservation) =>
-          reservation.id === id
-            ? { ...reservation, status: "Cancelled" }
-            : reservation
-        )
-      );
+    try {
 
-      toast.success("Reservation cancelled successfully!");
+        await cancelReservation(reservationId);
+
+        toast.success("Reservation cancelled successfully!");
+
+        loadReservations();
+
+    } catch (error) {
+
+        console.error(error);
+
+        toast.error("Unable to cancel reservation.");
+
     }
-  };
+};
+
+  useEffect(() => {
+    loadReservations();
+}, []);
+
+const loadReservations = async () => {
+    try {
+        const response = await getAllReservations();
+        setReservations(response.data);
+    } catch (error) {
+        console.error(error);
+        toast.error("Unable to load reservations.");
+    }
+};
 
   return (
     <div className="reservation-container">
@@ -82,18 +73,18 @@ function ReservationHistory() {
         </div>
 
         <div className="summary-card">
-            <h3>{reservations.filter(r => r.status === "Pending").length}</h3>
-            <p>Pending</p>
+            <h3>{reservations.filter(r => r.status === "PENDING").length}</h3>
+            <p>PENDING</p>
         </div>
 
         <div className="summary-card">
-            <h3>{reservations.filter(r => r.status === "Approved").length}</h3>
-            <p>Approved</p>
+            <h3>{reservations.filter(r => r.status === "APPROVED").length}</h3>
+            <p>APPROVED</p>
         </div>
 
         <div className="summary-card">
-            <h3>{reservations.filter(r => r.status === "Cancelled").length}</h3>
-            <p>Cancelled</p>
+            <h3>{reservations.filter(r => r.status === "CANCELLED").length}</h3>
+            <p>CANCELLED</p>
         </div>
         </div>
 
@@ -115,9 +106,9 @@ function ReservationHistory() {
             className="status-filter"
         >
             <option>All</option>
-            <option>Pending</option>
-            <option>Approved</option>
-            <option>Cancelled</option>
+            <option>PENDING</option>
+            <option>APPROVED</option>
+            <option>CANCELLED</option>
         </select>
 
         <p className="record-count">
@@ -144,12 +135,12 @@ function ReservationHistory() {
           {filteredReservations.length > 0 ? (
             filteredReservations.map((reservation) => (
 
-              <tr key={reservation.id}>
+              <tr key={reservation.reservationId}>
 
-                <td>{reservation.id}</td>
-                <td>{reservation.user}</td>
-                <td>{reservation.book}</td>
-                <td>{reservation.reserveDate}</td>
+                <td>{reservation.reservationId}</td>
+                <td>{reservation.user.fullName}</td>
+                <td>{reservation.book.title}</td>
+                <td>{new Date(reservation.reservationDate).toLocaleDateString()}</td>
 
                 <td>
                   <span className={`status ${reservation.status.toLowerCase()}`}>
@@ -159,11 +150,11 @@ function ReservationHistory() {
 
                 <td>
 
-                  {reservation.status !== "Cancelled" ? (
+                  {reservation.status !== "CANCELLED" ? (
 
                     <button
                       className="cancel-btn"
-                      onClick={() => cancelReservation(reservation.id)}
+                      onClick={() => handleCancelReservation(reservation.reservationId)}
                     >
                       Cancel
                     </button>

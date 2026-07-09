@@ -71,3 +71,26 @@
     margin-top:100px;
 
 }
+
+.borrow-btn{
+
+    margin-top:20px;
+    padding:12px 24px;
+    border:none;
+    border-radius:8px;
+    background:#5c4033;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.borrow-btn:hover{
+
+    background:#3f2b22;
+}
+
+.borrow-btn:disabled{
+
+    background:gray;
+    cursor:not-allowed;
+}
